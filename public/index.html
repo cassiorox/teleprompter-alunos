@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teleprompter</title>
+<meta name="description" content="Teleprompter que acompanha a sua voz.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f6f8fd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11141d" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Teleprompter">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<div id="tela-editor">
+  <div id="fundo-lista" hidden></div>
+  <aside id="lista" aria-label="Roteiros">
+    <div class="lista-topo">
+      <h1>Teleprompter</h1>
+      <button type="button" id="btn-fechar-lista" class="botao discreto">Fechar</button>
+    </div>
+    <div class="lista-ferramentas">
+      <input type="search" id="busca" aria-label="Buscar nos roteiros" placeholder="Buscar nos roteiros" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      <button type="button" id="btn-novo" class="botao">Novo roteiro</button>
+    </div>
+    <div id="roteiros"></div>
+    <p id="lista-aviso" class="so-leitor" role="status"></p>
+  </aside>
+
+  <main id="editor">
+    <header class="cabecalho">
+      <button type="button" id="btn-lista" class="botao" aria-controls="lista" aria-expanded="false">Roteiros <span id="total"></span></button>
+      <span id="sinc" class="sinc" role="status"></span>
+      <button type="button" id="btn-sair" class="botao discreto">Sair</button>
+    </header>
+
+    <label class="rotulo" for="texto">Roteiro (salva sozinho e aparece nos seus outros aparelhos)</label>
+    <textarea id="texto" spellcheck="false" autocapitalize="sentences"
+      placeholder="Cole ou escreva o roteiro aqui. A primeira linha vira o nome dele na lista.&#10;&#10;O que estiver entre [colchetes] aparece na tela, mas a voz não acompanha: serve para lembretes como [pausa] ou [mostrar o produto]."></textarea>
+
+    <div class="acoes">
+      <span id="contagem" class="contagem">0 palavras</span>
+      <button type="button" id="btn-excluir" class="botao discreto">Excluir</button>
+      <button type="button" id="btn-colar" class="botao">Colar em novo roteiro</button>
+      <button type="button" id="btn-comecar" class="botao primario">Começar a ler</button>
+      <button type="button" id="btn-camera" class="botao" hidden>Gravar com câmera</button>
+    </div>
+  </main>
+</div>
+
+<section id="tela-prompter" hidden>
+  <video id="previa" muted autoplay playsinline aria-hidden="true"></video>
+  <div id="palco">
+    <div id="rolo"></div>
+  </div>
+  <div id="marca" aria-hidden="true"></div>
+
+  <div id="aviso" hidden>
+    <p id="aviso-texto"></p>
+    <button type="button" id="aviso-fixo" class="botao">Usar velocidade fixa</button>
+  </div>
+
+  <div id="barra">
+    <div class="estado">
+      <span id="ponto" class="ponto"></span>
+      <span id="estado">Pronto</span>
+      <span id="ouvido"></span>
+    </div>
+    <div class="botoes">
+      <button type="button" id="btn-voltar" class="botao">Voltar</button>
+      <button type="button" id="btn-inicio" class="botao">Do início</button>
+      <button type="button" id="btn-pausa" class="botao primario">Continuar</button>
+      <button type="button" id="btn-girar" class="botao" title="Girar a tela (para o celular deitado no teleprompter)">Girar</button>
+      <button type="button" id="btn-ajustes" class="botao">Ajustes</button>
+    </div>
+  </div>
+
+  <div id="barra-cam">
+    <div class="estado">
+      <span id="cam-ponto" class="ponto"></span>
+      <span id="cam-estado" role="status"></span>
+      <span id="cam-tempo"></span>
+    </div>
+    <div class="cam-botoes">
+      <button type="button" id="cam-voltar" class="botao">Voltar</button>
+      <button type="button" id="cam-virar" class="botao">Virar</button>
+      <button type="button" id="cam-gravar" aria-label="Gravar" disabled></button>
+      <button type="button" id="cam-inicio" class="botao">Do início</button>
+      <button type="button" id="cam-ajustes" class="botao">Ajustes</button>
+    </div>
+  </div>
+  <div id="cam-contagem" aria-live="assertive" hidden></div>
+
+  <div id="revisao" hidden>
+    <video id="rev-video" controls playsinline></video>
+    <p id="rev-info"></p>
+    <div class="rev-botoes">
+      <button type="button" id="rev-salvar" class="botao primario">Salvar vídeo</button>
+      <button type="button" id="rev-compartilhar" class="botao" hidden>Compartilhar</button>
+      <button type="button" id="rev-refazer" class="botao">Gravar de novo</button>
+      <button type="button" id="rev-voltar" class="botao">Voltar ao roteiro</button>
+    </div>
+  </div>
+
+  <div id="painel" hidden>
+    <div class="painel-topo">
+      <h2>Ajustes</h2>
+      <button type="button" id="btn-fechar" class="botao">Fechar</button>
+    </div>
+
+    <label class="campo">
+      <span>Tamanho da letra <output id="v-fonte"></output></span>
+      <input type="range" id="a-fonte" min="20" max="110" step="1">
+    </label>
+    <label class="campo">
+      <span>Altura da linha de leitura <output id="v-linha"></output></span>
+      <input type="range" id="a-linha" min="8" max="65" step="1">
+    </label>
+    <label class="campo">
+      <span>Margem lateral <output id="v-margem"></output></span>
+      <input type="range" id="a-margem" min="2" max="30" step="1">
+    </label>
+
+    <label class="campo">
+      <span>Rolagem</span>
+      <select id="a-modo">
+        <option value="voz">Acompanhar a voz</option>
+        <option value="fixo">Velocidade fixa</option>
+      </select>
+    </label>
+    <label class="campo" id="campo-resposta">
+      <span>Resposta à voz</span>
+      <select id="a-resposta">
+        <option value="calma">Calma (só anda com a palavra confirmada)</option>
+        <option value="normal">Normal (anda junto com a fala)</option>
+        <option value="adiantada">Adiantada (anda um pouco à frente)</option>
+      </select>
+    </label>
+    <label class="campo" id="campo-ppm">
+      <span>Velocidade <output id="v-ppm"></output></span>
+      <input type="range" id="a-ppm" min="70" max="240" step="5">
+    </label>
+    <label class="campo so-leitura" id="campo-motor">
+      <span>Reconhecimento da voz</span>
+      <select id="a-motor">
+        <option value="nuvem">Nuvem (AssemblyAI, mais rápido e preciso)</option>
+        <option value="navegador">Do aparelho (ditado do iPhone)</option>
+      </select>
+    </label>
+    <div class="campo" id="campo-chave">
+      <span>Chave do serviço de voz <output id="v-chave"></output></span>
+      <div class="linha-chave">
+        <input type="password" id="a-chave" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Chave da AssemblyAI ou da Deepgram">
+        <button type="button" id="btn-chave" class="botao">Salvar</button>
+      </div>
+      <button type="button" id="btn-chave-apagar" class="botao-link" hidden>Remover chave</button>
+    </div>
+    <label class="campo" id="campo-idioma">
+      <span>Idioma da fala</span>
+      <select id="a-idioma">
+        <option value="pt-BR">Português (Brasil)</option>
+        <option value="en-US">Inglês (EUA)</option>
+        <option value="es-ES">Espanhol</option>
+      </select>
+    </label>
+
+    <label class="campo so-leitura">
+      <span>Posição da tela</span>
+      <select id="a-giro">
+        <option value="0">Seguir o aparelho</option>
+        <option value="90">Deitada, câmera do celular à esquerda</option>
+        <option value="270">Deitada, câmera do celular à direita</option>
+        <option value="180">De cabeça para baixo</option>
+      </select>
+    </label>
+    <label class="chave so-leitura">
+      <input type="checkbox" id="a-espelho">
+      <span>Espelhar esquerda e direita (vidro de teleprompter)</span>
+    </label>
+    <label class="chave so-leitura">
+      <input type="checkbox" id="a-espelho-v">
+      <span>Espelhar em cima e embaixo</span>
+    </label>
+    <label class="chave so-leitura">
+      <input type="checkbox" id="a-ouvido">
+      <span>Mostrar o que foi ouvido</span>
+    </label>
+    <p class="nota" id="nota-voz" hidden></p>
+  </div>
+</section>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

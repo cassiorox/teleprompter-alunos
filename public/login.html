@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entrar no Teleprompter</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f6f8fd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11141d" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main id="tela-login">
+  <img src="icons/icon.svg" alt="" width="64" height="64" class="selo">
+  <h1>Teleprompter</h1>
+  <form id="form-login">
+    <input type="text" name="username" autocomplete="username" value="teleprompter" hidden>
+    <label class="rotulo" for="senha">Senha</label>
+    <input type="password" id="senha" name="password" autocomplete="current-password" required autofocus>
+    <p id="erro" class="erro" role="alert" hidden></p>
+    <button type="submit" id="btn-entrar" class="botao primario">Entrar</button>
+    <p class="nota-login">Este aparelho fica conectado por 30 dias.</p>
+  </form>
+</main>
+<script type="module" src="login.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "teleprompter",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "instalar": "node scripts/instalar.js",
+    "link-senha": "node scripts/link-senha.js",
+    "dev": "wrangler dev",
+    "test": "node --test test/"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261201.1": true
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  }
+}

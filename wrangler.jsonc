@@ -1,0 +1,22 @@
+{
+  // Teleprompter no Cloudflare Workers. Instalar ou atualizar: npm run instalar
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // o nome entra no endereço: https://<name>.<sua-conta>.workers.dev
+  "name": "teleprompter",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // Domínio próprio (opcional; o domínio precisa estar na mesma conta da Cloudflare). Tire as barras e troque o endereço:
+  // "routes": [{ "pattern": "teleprompter.seudominio.com.br", "custom_domain": true }],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "none"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "ESTADO", "class_name": "Estado" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Estado"] }],
+  "observability": { "enabled": true }
+}
