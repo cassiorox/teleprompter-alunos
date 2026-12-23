@@ -60,7 +60,9 @@ const dominio = fs.readFileSync(path.join(raiz, 'wrangler.jsonc'), 'utf8').match
 const alvos = fs.existsSync(saida)
   ? fs.readFileSync(saida, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)).flatMap((e) => (e.type === 'deploy' && e.targets) || [])
   : [];
-const url = dominio ? `https://${dominio}` : alvos.find((t) => /^https:\/\/\S+\.workers\.dev$/.test(t)) || env.URL_PUBLICA;
+// o wrangler devolve o endereço só com o nome (teleprompter.conta.workers.dev); aceita também com https://
+const workersDev = alvos.map((t) => String(t).match(/^(?:https:\/\/)?([a-z0-9.-]+\.workers\.dev)\/?$/i)?.[1]).find(Boolean);
+const url = dominio ? `https://${dominio}` : workersDev ? `https://${workersDev}` : env.URL_PUBLICA;
 if (!url) sair('publicou, mas não achei o endereço. Copie o https://...workers.dev que apareceu acima, grave no .env como URL_PUBLICA=endereço e rode npm run link-senha.');
 env.URL_PUBLICA = url;
 gravarEnv();
